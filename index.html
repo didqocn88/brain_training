@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>두뇌 트레이닝 센터</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f7ff;
+      --panel: #ffffff;
+      --border: rgba(100, 120, 220, 0.14);
+      --glow-blue: #3a6bff;
+      --glow-cyan: #00b4d8;
+      --glow-purple: #9b3fff;
+      --glow-green: #00b87a;
+      --glow-orange: #ff6b2b;
+      --text: #1a1d2e;
+      --sub: #6b729a;
+    }
+
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── 배경 효과 ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(79,124,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,124,255,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridDrift 20s linear infinite;
+    }
+    @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 48px 48px; } }
+
+    .bg-orb {
+      position: fixed; border-radius: 50%; filter: blur(90px); z-index: 0; pointer-events: none;
+    }
+    .orb1 { width: 500px; height: 500px; top: -160px; left: -140px; background: radial-gradient(circle, rgba(79,124,255,0.12), transparent 70%); }
+    .orb2 { width: 400px; height: 400px; bottom: -120px; right: -100px; background: radial-gradient(circle, rgba(155,63,255,0.10), transparent 70%); }
+    .orb3 { width: 300px; height: 300px; top: 40%; left: 50%; transform: translate(-50%,-50%); background: radial-gradient(circle, rgba(0,180,216,0.07), transparent 70%); }
+
+    /* ── 레이아웃 ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 48px 24px;
+      gap: 48px;
+    }
+
+    /* ── 헤더 ── */
+    .header { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border: 1px solid var(--glow-blue);
+      border-radius: 99px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--glow-blue);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      animation: fadeDown 0.6s ease both;
+      background: rgba(58,107,255,0.06);
+    }
+
+    .title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #1a1d2e 0%, var(--glow-blue) 55%, var(--glow-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeDown 0.7s 0.1s ease both;
+    }
+
+    .subtitle {
+      margin-top: 14px;
+      font-size: 15px;
+      color: var(--sub);
+      letter-spacing: 0.5px;
+      font-weight: 300;
+      animation: fadeDown 0.7s 0.2s ease both;
+    }
+
+    /* ── 카드 그리드 ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── 개별 카드 ── */
+    .card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px 28px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: flex; flex-direction: column; gap: 12px;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.25s; --accent: var(--glow-blue); }
+    .card:nth-child(2) { animation-delay: 0.35s; --accent: var(--glow-cyan); }
+    .card:nth-child(3) { animation-delay: 0.45s; --accent: var(--glow-purple); }
+    .card:nth-child(4) { animation-delay: 0.55s; --accent: var(--glow-green); }
+
+    .card::before {
+      content: '';
+      position: absolute; inset: 0; border-radius: 20px;
+      background: radial-gradient(ellipse at 20% 20%, var(--accent), transparent 70%);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .card:hover::before { opacity: 0.12; }
+
+    .card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .card:hover::after { opacity: 1; }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 0 30px -8px var(--accent), 0 16px 40px -16px rgba(80,100,200,0.15);
+    }
+
+    /* 아이콘 영역 */
+    .icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      background: rgba(58,107,255,0.06);
+      border: 1px solid rgba(58,107,255,0.12);
+      transition: transform 0.3s ease;
+    }
+    .card:hover .icon-wrap { transform: scale(1.12) rotate(-4deg); }
+
+    /* 카테고리 태그 */
+    .tag {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* 제목 */
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    /* 설명 */
+    .card-desc {
+      font-size: 13px;
+      color: var(--sub);
+      font-weight: 300;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    /* CTA 화살표 */
+    .card-cta {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-top: 4px;
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .card:hover .card-cta { opacity: 1; transform: translateX(0); }
+
+    .arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .card:hover .arrow { transform: translateX(4px); }
+
+    /* 넘버 워터마크 */
+    .num {
+      position: absolute; bottom: -12px; right: 16px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 72px; font-weight: 900;
+      color: rgba(58,107,255,0.05);
+      user-select: none; pointer-events: none;
+      line-height: 1;
+    }
+
+    /* ── 하단 안내 ── */
+    .footer-note {
+      font-size: 12px;
+      color: rgba(100, 110, 160, 0.55);
+      letter-spacing: 1px;
+      animation: fadeUp 0.7s 0.7s ease both;
+    }
+
+    /* ── 애니메이션 ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── 펄스 점 ── */
+    .pulse-dot {
+      display: inline-block; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--glow-blue);
+      margin-right: 8px;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(58,107,255,0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(58,107,255,0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <div class="wrapper">
+
+    <!-- 헤더 -->
+    <header class="header">
+      <div class="badge"><span class="pulse-dot"></span>Brain Training Center</div>
+      <h1 class="title">두뇌 트레이닝<br>센터</h1>
+      <p class="subtitle">인지 능력 향상을 위한 4가지 게임을 시작해보세요</p>
+    </header>
+
+    <!-- 카드 그리드 -->
+    <main class="grid">
+
+      <!-- 1. 작업기억 -->
+      <a class="card" href="https://didqocn88.github.io/idd/" target="_blank" rel="noopener">
+        <div class="icon-wrap">🧠</div>
+        <span class="tag">작업기억</span>
+        <div class="card-title">숫자 따라하기</div>
+        <p class="card-desc">제시된 숫자 순서를 기억하고 정확하게 따라 입력하는 단기 기억력 훈련 게임</p>
+        <div class="card-cta">시작하기 <span class="arrow">→</span></div>
+        <span class="num">01</span>
+      </a>
+
+      <!-- 2. 기억력 -->
+      <a class="card" href="https://jwannamoon-creator.github.io/-.github.io/" target="_blank" rel="noopener">
+        <div class="icon-wrap">🃏</div>
+        <span class="tag">기억력</span>
+        <div class="card-title">카드 짝 맞추기</div>
+        <p class="card-desc">뒤집어진 카드들의 위치를 기억하여 같은 그림 카드 쌍을 찾아내는 집중력 게임</p>
+        <div class="card-cta">시작하기 <span class="arrow">→</span></div>
+        <span class="num">02</span>
+      </a>
+
+      <!-- 3. 언어능력 -->
+      <a class="card" href="https://didqocn88.github.io/diddqocnc/" target="_blank" rel="noopener">
+        <div class="icon-wrap">💬</div>
+        <span class="tag">언어능력</span>
+        <div class="card-title">단어 이어말하기</div>
+        <p class="card-desc">앞 단어의 마지막 글자로 시작하는 새로운 단어를 연결하는 어휘력 강화 게임</p>
+        <div class="card-cta">시작하기 <span class="arrow">→</span></div>
+        <span class="num">03</span>
+      </a>
+
+      <!-- 4. 공간인지 -->
+      <a class="card" href="https://didqocn88.github.io/didqocn/" target="_blank" rel="noopener">
+        <div class="icon-wrap">🌀</div>
+        <span class="tag">공간인지</span>
+        <div class="card-title">미로 게임</div>
+        <p class="card-desc">복잡한 미로를 탐색하며 출구를 찾는 공간적 사고력과 방향 감각 훈련 게임</p>
+        <div class="card-cta">시작하기 <span class="arrow">→</span></div>
+        <span class="num">04</span>
+      </a>
+
+    </main>
+
+    <p class="footer-note">버튼을 클릭하면 해당 게임으로 이동합니다</p>
+
+  </div>
+</body>
+</html>
